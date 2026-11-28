@@ -258,6 +258,15 @@ export class GameService implements OnApplicationBootstrap {
           if (v) this.cookies.set(k, v);
         }
       }
+      // Overlay per-account device cookies (ll_dev/ll_vid) so each account uses its OWN trust cookies
+      if (kvSession.username) {
+        const cleanUser = (kvSession.username as string).replace(/^@/, '').toLowerCase();
+        const perAccount = this.databaseService?.getKV<Record<string, string>>(`game_cookies_${cleanUser}`);
+        if (perAccount) {
+          if (perAccount['ll_dev']) this.cookies.set('ll_dev', perAccount['ll_dev']);
+          if (perAccount['ll_vid']) this.cookies.set('ll_vid', perAccount['ll_vid']);
+        }
+      }
       if (kvSession.username) this.ownerUsername = kvSession.username;
       if (kvSession.displayName) this.ownerDisplayName = kvSession.displayName;
       if (kvSession.savedCash !== undefined) this.savedCash = BigInt(kvSession.savedCash || '0');
@@ -332,10 +341,40 @@ export class GameService implements OnApplicationBootstrap {
         obj[k] = v;
       }
       this.databaseService?.setKV('game_cookies', obj);
+
+      // Also persist per-account device cookies (ll_dev, ll_vid) keyed by username
+      if (this.ownerUsername) {
+        const cleanUser = this.ownerUsername.replace(/^@/, '').toLowerCase();
+        const deviceOnly: Record<string, string> = {};
+        if (obj['ll_dev']) deviceOnly['ll_dev'] = obj['ll_dev'];
+        if (obj['ll_vid']) deviceOnly['ll_vid'] = obj['ll_vid'];
+        if (Object.keys(deviceOnly).length > 0) {
+          this.databaseService?.setKV(`game_cookies_${cleanUser}`, deviceOnly);
+        }
+      }
+
       const p1 = path.resolve(process.cwd(), 'game_cookies.json');
       fs.writeFileSync(p1, JSON.stringify(obj, null, 2), 'utf-8');
     } catch (e: any) {
       this.logger.debug(`Could not save cookies to file: ${e.message}`);
+    }
+  }
+
+  /**
+   * Load trusted device cookies (ll_dev, ll_vid) saved for a specific account username.
+   * Call this BEFORE clearCookies() when switching accounts so the account's OWN device
+   * trust cookies replace the previous account's cookies.
+   */
+  public loadDeviceCookiesForAccount(username: string) {
+    if (!username) return;
+    const cleanUser = username.replace(/^@/, '').toLowerCase();
+    const perAccount = this.databaseService?.getKV<Record<string, string>>(`game_cookies_${cleanUser}`);
+    if (perAccount && (perAccount['ll_dev'] || perAccount['ll_vid'])) {
+      if (perAccount['ll_dev']) this.cookies.set('ll_dev', perAccount['ll_dev']);
+      if (perAccount['ll_vid']) this.cookies.set('ll_vid', perAccount['ll_vid']);
+      this.logger.log(`Loaded per-account device cookies for @${cleanUser} (ll_dev: ${!!perAccount['ll_dev']}, ll_vid: ${!!perAccount['ll_vid']})`);
+    } else {
+      this.logger.debug(`No per-account device cookies found for @${cleanUser} — using current cookies`);
     }
   }
 

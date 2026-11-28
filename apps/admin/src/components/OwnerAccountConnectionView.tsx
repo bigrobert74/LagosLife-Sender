@@ -854,8 +854,23 @@ export const OwnerAccountConnectionView: React.FC<OwnerAccountConnectionViewProp
               <span>Trusted Device Cookies (Bypass Transfer Two-Step Check)</span>
             </h3>
             <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-              If Lagos Life says <span className="text-rose-400 font-mono">"Type your two-step code to send"</span>, paste your verified browser&apos;s <code className="text-primary font-mono">ll_dev</code> and <code className="text-primary font-mono">ll_vid</code> cookies (or full Cookie header) once here. They are saved permanently in PostgreSQL and preserved across re-logins.
+              If Lagos Life says <span className="text-rose-400 font-mono">"Type your two-step code to send"</span>, paste your verified browser&apos;s <code className="text-primary font-mono">ll_dev</code> and <code className="text-primary font-mono">ll_vid</code> cookies (or full Cookie header) once here. They are saved permanently in PostgreSQL <strong className="text-amber-400">per account</strong> — repeat this for each owner account you use.
             </p>
+            {accountStatus?.username && (
+              <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span className="text-[11px] font-mono text-emerald-300">
+                  Saving cookies for: <strong className="text-white">@{accountStatus.username}</strong>
+                </span>
+              </div>
+            )}
+            {!accountStatus?.username && (
+              <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                <span className="text-[11px] font-mono text-amber-300">
+                  ⚠ Connect an account first — cookies are saved per account
+                </span>
+              </div>
+            )}
           </div>
         </div>
 

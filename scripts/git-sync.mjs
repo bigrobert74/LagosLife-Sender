@@ -52,8 +52,8 @@ async function run() {
   }
 
   // 1. Reset HEAD to latest commit on origin/main
-  console.log('1. Setting HEAD to bb00e7b68e6b2bff4e05a935040009db2e3b9eb8...');
-  const originMainSha = 'bb00e7b68e6b2bff4e05a935040009db2e3b9eb8';
+  console.log('1. Setting HEAD to 0b8f1bb6e4f3e5078de34daba61f1ace18516e0b...');
+  const originMainSha = '0b8f1bb6e4f3e5078de34daba61f1ace18516e0b'; // per-account device cookies
   fs.writeFileSync(path.join(dir, '.git', 'refs', 'heads', 'main'), originMainSha + '\n', 'utf8');
 
   // 2. Remove sensitive, temp, or runtime session files from git index
@@ -83,7 +83,7 @@ async function run() {
 
   // 4. Create new commit
   console.log('3. Creating commit...');
-  const commitMsg = 'fix: auto-resume interrupted PROCESSING batch jobs on startup and allow manual resume of stalled jobs';
+  const commitMsg = 'feat: per-account device cookies — save/restore ll_dev/ll_vid per owner account username';
   const sha = await git.commit({
     fs,
     dir,

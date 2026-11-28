@@ -343,7 +343,9 @@ export class OwnerAccountService implements OnApplicationBootstrap {
     this.accountState.status = 'CONNECTING';
 
     // Preserve trusted device cookies (ll_dev, ll_vid) across re-logins
+    // Load THIS account's own saved device cookies first, then clear session cookies
     if (!isTwoFactorStep) {
+      this.gameService.loadDeviceCookiesForAccount(cleanUsername);
       this.gameService.clearCookies(true);
       this.accountState.savedCash = 0n;
       this.accountState.netWorth = 0n;
@@ -443,6 +445,19 @@ export class OwnerAccountService implements OnApplicationBootstrap {
 
     this.saveSessionToFile();
     const cookiesMap = this.gameService.getCookiesMap();
+
+    // Also persist per-account device cookies so this account restores its own ll_dev/ll_vid on next switch
+    if (this.accountState.username) {
+      const cleanUser = this.accountState.username.replace(/^@/, '').toLowerCase();
+      const deviceOnly: Record<string, string> = {};
+      if (cookiesMap['ll_dev']) deviceOnly['ll_dev'] = cookiesMap['ll_dev'];
+      if (cookiesMap['ll_vid']) deviceOnly['ll_vid'] = cookiesMap['ll_vid'];
+      if (Object.keys(deviceOnly).length > 0) {
+        this.databaseService.setKV(`game_cookies_${cleanUser}`, deviceOnly);
+        this.logger.log(`Per-account device cookies saved for @${cleanUser}`);
+      }
+    }
+
     const testRes = await this.testConnection().catch(() => null);
 
     this.addLog(
