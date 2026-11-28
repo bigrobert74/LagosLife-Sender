@@ -337,7 +337,14 @@ export const FulfillmentQueueView: React.FC<FulfillmentQueueViewProps> = ({ onMa
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-center">
-                        <div className="inline-flex">{getStatusBadge(job.status)}</div>
+                        <div className="inline-flex flex-col items-center gap-1">
+                          {getStatusBadge(job.status)}
+                          {job.isStalled && (
+                            <span className="text-[9px] font-mono font-bold text-amber-400">
+                              STALLED — RESUME
+                            </span>
+                          )}
+                        </div>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-[11px]">
                         {job.txId ? (
@@ -353,7 +360,13 @@ export const FulfillmentQueueView: React.FC<FulfillmentQueueViewProps> = ({ onMa
                         )}
                       </td>
                       <td className="py-3.5 px-4 text-right space-x-2">
-                        {(job.status === 'FAILED' || job.status === 'MANUAL_REVIEW_REQUIRED' || job.status === 'PARTIALLY_DELIVERED') && (
+                        {(job.status === 'FAILED' ||
+                          job.status === 'MANUAL_REVIEW_REQUIRED' ||
+                          job.status === 'PARTIALLY_DELIVERED' ||
+                          job.isStalled ||
+                          (job.status === 'PROCESSING' &&
+                            job.updatedAt &&
+                            Date.now() - new Date(job.updatedAt).getTime() > 3 * 60 * 1000)) && (
                           <>
                             {twoStepOrder === job.orderNumber ? (
                               <div className="inline-flex items-center space-x-1.5 mr-1">

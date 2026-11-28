@@ -113,6 +113,41 @@ export class FulfillmentService implements OnApplicationBootstrap {
 
   onApplicationBootstrap() {
     this.hydrateFromDatabase();
+    // Auto-resume any jobs that were mid-batch (PROCESSING) when the server restarted
+    setTimeout(() => {
+      this.resumeInterruptedJobs().catch((err) => {
+        this.logger.warn(`Auto-resume on startup failed: ${err?.message || err}`);
+      });
+    }, 8000);
+  }
+
+  public async resumeInterruptedJobs() {
+    this.hydrateFromDatabase();
+    if (this.settings.emergencyShutdown || !this.settings.autoFulfillmentEnabled) {
+      return;
+    }
+
+    // Also include any orders marked DELIVERY_PROCESSING that might not have a job yet
+    const allOrders = await this.ordersService.getAllOrders().catch(() => []);
+    for (const ord of allOrders) {
+      if (ord.status === 'DELIVERY_PROCESSING' && !this.jobs.has(ord.orderNumber)) {
+        this.createJobRecord(ord, 'PROCESSING');
+      }
+    }
+
+    for (const job of this.jobs.values()) {
+      if (job.status === 'PROCESSING' && !this.activeTransferPromises.get(job.orderNumber)) {
+        this.logger.warn(
+          `[AutoResume] Order #${job.orderNumber} was left in PROCESSING (batch ${job.completedBatches || 0}/${job.totalBatches || '?'}) without an active worker. Resuming automatically...`,
+        );
+        job.status = 'QUEUED';
+        job.updatedAt = new Date().toISOString();
+        this.databaseService.saveFulfillmentJob(job);
+        this.processOrderFulfillment(job.orderNumber).catch((err) => {
+          this.logger.error(`[AutoResume] Failed to resume #${job.orderNumber}: ${err?.message || err}`);
+        });
+      }
+    }
   }
 
   public hydrateFromDatabase() {
@@ -989,9 +1024,17 @@ export class FulfillmentService implements OnApplicationBootstrap {
       this.logger.warn(`Could not sync all orders to fulfillment queue: ${err.message}`);
     }
 
-    const list = Array.from(this.jobs.values()).sort(
-      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-    );
+    const list = Array.from(this.jobs.values())
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .map((j) => {
+        const isWorkerActive = Boolean(this.activeTransferPromises.get(j.orderNumber));
+        const isStalled = j.status === 'PROCESSING' && !isWorkerActive;
+        return {
+          ...j,
+          isWorkerActive,
+          isStalled,
+        };
+      });
 
     const queuedCount = list.filter((j) => j.status === 'QUEUED').length;
     const processingCount = list.filter((j) => j.status === 'PROCESSING').length;
@@ -1021,6 +1064,15 @@ export class FulfillmentService implements OnApplicationBootstrap {
     if (!job) {
       // If job doesn't exist yet in memory, trigger fresh fulfillment
       return this.processOrderFulfillment(orderNumber);
+    }
+
+    // If an old worker promise appears stuck with no update for > 3 mins, release the lock
+    if (this.activeTransferPromises.get(orderNumber)) {
+      const lastUpdatedMs = new Date(job.updatedAt || job.createdAt).getTime();
+      if (Date.now() - lastUpdatedMs > 3 * 60 * 1000) {
+        this.logger.warn(`Releasing stale activeTransferPromises lock for #${orderNumber}`);
+        this.activeTransferPromises.delete(orderNumber);
+      }
     }
 
     job.status = 'QUEUED';
