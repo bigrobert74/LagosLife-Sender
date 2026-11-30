@@ -30,6 +30,7 @@ import {
   Zap,
   Smartphone,
   Volume2,
+  Bot,
 } from 'lucide-react';
 
 import { AdminDashboardView } from './AdminDashboardView';
@@ -44,6 +45,7 @@ import { AutomaticFulfillmentSettingsView } from './AutomaticFulfillmentSettings
 import { FulfillmentQueueView } from './FulfillmentQueueView';
 import { ProductsPricingView } from './ProductsPricingView';
 import { WhatsappSettingsView } from './WhatsappSettingsView';
+import { AiAdvertisingView } from './AiAdvertisingView';
 import { OrderDetailsModal } from './OrderDetailsModal';
 import { GlobalSearchModal } from './GlobalSearchModal';
 import { NotificationDrawer } from './NotificationDrawer';
@@ -309,6 +311,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ adminUser, onLogout })
     { section: 'OWNER & AUTOMATION' },
     { id: 'owner-account', label: 'Owner Account Link', icon: Key },
     { id: 'fulfillment-settings', label: 'Fulfillment Rules', icon: Zap },
+    { id: 'ai-advertising', label: 'AI Promoters (Gist)', icon: Bot },
     { section: 'SYSTEM CONFIG' },
     { id: 'banking', label: 'Bank Settings', icon: Building },
     { id: 'whatsapp', label: 'WhatsApp Links', icon: MessageCircle },
@@ -536,6 +539,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ adminUser, onLogout })
             {activeView === 'owner-account' && <OwnerAccountConnectionView />}
 
             {activeView === 'fulfillment-settings' && <AutomaticFulfillmentSettingsView />}
+
+            {activeView === 'ai-advertising' && <AiAdvertisingView />}
 
             {activeView === 'inventory' && inventory && (
               <InventoryLedgerView

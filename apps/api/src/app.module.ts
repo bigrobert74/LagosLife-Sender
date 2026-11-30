@@ -6,6 +6,7 @@ import { OrdersModule } from './orders/orders.module';
 import { AdminModule } from './admin/admin.module';
 import { GameModule } from './game/game.module';
 import { OwnerAccountModule } from './owner-account/owner-account.module';
+import { AdvertisingModule } from './advertising/advertising.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { OwnerAccountModule } from './owner-account/owner-account.module';
     AdminModule,
     GameModule,
     OwnerAccountModule,
+    AdvertisingModule,
   ],
 })
 export class AppModule {}

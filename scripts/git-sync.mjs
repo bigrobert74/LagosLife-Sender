@@ -52,8 +52,8 @@ async function run() {
   }
 
   // 1. Reset HEAD to latest commit on origin/main
-  console.log('1. Setting HEAD to 0b8f1bb6e4f3e5078de34daba61f1ace18516e0b...');
-  const originMainSha = '0b8f1bb6e4f3e5078de34daba61f1ace18516e0b'; // per-account device cookies
+  console.log('1. Setting HEAD to e8a9161964c60bd3f5394fbeeac80406d69539a2...');
+  const originMainSha = 'e8a9161964c60bd3f5394fbeeac80406d69539a2'; // per-account device cookies
   fs.writeFileSync(path.join(dir, '.git', 'refs', 'heads', 'main'), originMainSha + '\n', 'utf8');
 
   // 2. Remove sensitive, temp, or runtime session files from git index
@@ -83,7 +83,7 @@ async function run() {
 
   // 4. Create new commit
   console.log('3. Creating commit...');
-  const commitMsg = 'feat: per-account device cookies — save/restore ll_dev/ll_vid per owner account username';
+  const commitMsg = 'feat: autonomous 5-account AI Gist advertising system with pricing sync and admin control';
   const sha = await git.commit({
     fs,
     dir,
