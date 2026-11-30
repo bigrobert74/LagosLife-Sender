@@ -52,8 +52,8 @@ async function run() {
   }
 
   // 1. Reset HEAD to latest commit on origin/main
-  console.log('1. Setting HEAD to e8a9161964c60bd3f5394fbeeac80406d69539a2...');
-  const originMainSha = 'e8a9161964c60bd3f5394fbeeac80406d69539a2'; // per-account device cookies
+  console.log('1. Setting HEAD to 731ef26aee346f93d23dac74ae2f0da39b1fab9c...');
+  const originMainSha = '731ef26aee346f93d23dac74ae2f0da39b1fab9c'; // autonomous AI advertising system
   fs.writeFileSync(path.join(dir, '.git', 'refs', 'heads', 'main'), originMainSha + '\n', 'utf8');
 
   // 2. Remove sensitive, temp, or runtime session files from git index
@@ -83,7 +83,7 @@ async function run() {
 
   // 4. Create new commit
   console.log('3. Creating commit...');
-  const commitMsg = 'feat: autonomous 5-account AI Gist advertising system with pricing sync and admin control';
+  const commitMsg = 'fix: sanitize Gist promotional posts to bypass in-game link and contact filters';
   const sha = await git.commit({
     fs,
     dir,

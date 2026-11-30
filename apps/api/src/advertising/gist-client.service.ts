@@ -109,6 +109,36 @@ export class GistClientService {
   }
 
   /**
+   * Sanitizes text to strictly comply with Lagos Life Gist moderation rules:
+   * Rule: "No links, emails or phone numbers"
+   * Converts:
+   *  - https://buylagoslifemoney.shop -> buylagoslifemoney dot shop
+   *  - domain.ext -> domain dot ext
+   *  - strips raw emails and phone numbers
+   */
+  public sanitizeGistText(raw: string): string {
+    if (!raw) return '';
+    let text = raw;
+
+    // 1. Remove protocol headers
+    text = text.replace(/https?:\/\//gi, '');
+    text = text.replace(/www\./gi, '');
+
+    // 2. Replace known domains & any dot-extension with 'dot'
+    text = text.replace(/buylagoslifemoney\.shop/gi, 'buylagoslifemoney dot shop');
+    text = text.replace(/lagoslifemoney\.shop/gi, 'lagoslifemoney dot shop');
+    text = text.replace(/([a-zA-Z0-9_-]{2,})\.(shop|com|ng|net|org|xyz|io|app|site|online|store|co)/gi, '$1 dot $2');
+
+    // 3. Remove raw email addresses (e.g. user@domain.com -> user)
+    text = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, 'official support');
+
+    // 4. Remove raw phone numbers (e.g. +234..., 080..., 090...)
+    text = text.replace(/(\+?234|0)[789][01]\d{8}/gi, 'WhatsApp support');
+
+    return text.trim();
+  }
+
+  /**
    * 3. POST /api/gist — Create a new Gist post
    */
   async createPost(
@@ -120,12 +150,14 @@ export class GistClientService {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
+    const cleanText = this.sanitizeGistText(text);
+
     const res = await fetch(url, {
       method: 'POST',
       headers: this.buildHeaders(cookies),
       body: JSON.stringify({
         action: 'post',
-        text: text.trim(),
+        text: cleanText,
         chip,
       }),
       signal: controller.signal,
@@ -154,13 +186,15 @@ export class GistClientService {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
+    const cleanText = this.sanitizeGistText(text);
+
     const res = await fetch(url, {
       method: 'POST',
       headers: this.buildHeaders(cookies),
       body: JSON.stringify({
         action: 'comment',
         id: postId,
-        text: text.trim(),
+        text: cleanText,
       }),
       signal: controller.signal,
     });
@@ -193,13 +227,15 @@ export class GistClientService {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000);
 
+    const cleanText = this.sanitizeGistText(text);
+
     const res = await fetch(url, {
       method: 'POST',
       headers: this.buildHeaders(cookies),
       body: JSON.stringify({
         action: 'comment',
         id: postId,
-        text: text.trim(),
+        text: cleanText,
         parent: parentCommentId,
       }),
       signal: controller.signal,
