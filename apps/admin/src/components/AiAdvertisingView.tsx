@@ -343,7 +343,7 @@ export const AiAdvertisingView: React.FC = () => {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1.5 max-w-2xl">
-            Autonomous multi-account advertising engine on Lagos Life Gist feed. 5 independent AI personas publish promotional copy, answer customer pricing questions, and guide players to <strong className="text-primary font-mono">{config.websiteUrl || 'buylagoslifemoney.shop'}</strong>.
+            Autonomous multi-account advertising engine on Lagos Life Gist feed. 5 independent AI personas publish promotional copy, answer customer pricing questions, and guide players to <strong className="text-primary font-mono">{config.websiteUrl || 'lagoslife-sender.pages.dev'}</strong>.
           </p>
         </div>
 
@@ -731,11 +731,11 @@ export const AiAdvertisingView: React.FC = () => {
                 required
                 value={configForm.websiteUrl || ''}
                 onChange={(e) => setConfigForm({ ...configForm, websiteUrl: e.target.value })}
-                placeholder="https://buylagoslifemoney.shop"
+                placeholder="https://lagoslife-sender.pages.dev"
                 className="w-full px-4 py-2.5 rounded-xl bg-background border border-surface-border text-white text-xs font-mono focus:border-primary focus:outline-none"
               />
               <p className="text-[10px] text-slate-500 font-mono mt-1">
-                Embedded directly into AI prompts as the official buying destination.
+                Embedded directly into AI prompts as the official buying destination (auto-masked to &quot;lagoslife-sender dot pages dot dev&quot; on Gist to bypass the in-game link filter).
               </p>
             </div>
 

@@ -15,7 +15,7 @@ export class AutonomousAdvertisingService implements OnApplicationBootstrap, OnA
 
   private config: AdvertisingConfig = {
     enabled: false,
-    websiteUrl: 'https://buylagoslifemoney.shop',
+    websiteUrl: 'https://lagoslife-sender.pages.dev',
     minPostIntervalMinutes: 20,
     maxPostIntervalMinutes: 45,
     commentScanIntervalMinutes: 3,
@@ -55,6 +55,10 @@ export class AutonomousAdvertisingService implements OnApplicationBootstrap, OnA
       const savedConfig = this.databaseService.getKV<AdvertisingConfig>('advertising_config');
       if (savedConfig) {
         this.config = { ...this.config, ...savedConfig };
+        if (!this.config.websiteUrl || this.config.websiteUrl.includes('buylagoslifemoney.shop')) {
+          this.config.websiteUrl = 'https://lagoslife-sender.pages.dev';
+          this.databaseService.setKV('advertising_config', this.config);
+        }
       }
 
       const savedAnswered = this.databaseService.getKV<string[]>('advertising_answered_comments');

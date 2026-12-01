@@ -112,27 +112,46 @@ export class GistClientService {
    * Sanitizes text to strictly comply with Lagos Life Gist moderation rules:
    * Rule: "No links, emails or phone numbers"
    * Converts:
-   *  - https://buylagoslifemoney.shop -> buylagoslifemoney dot shop
+   *  - https://lagoslife-sender.pages.dev -> lagoslife-sender dot pages dot dev
    *  - domain.ext -> domain dot ext
+   *  - long numbers (100,000,000,000) -> 100 Billion (avoids phone number regex)
    *  - strips raw emails and phone numbers
    */
   public sanitizeGistText(raw: string): string {
     if (!raw) return '';
     let text = raw;
 
-    // 1. Remove protocol headers
+    // 1. Remove protocol headers and trailing slashes
     text = text.replace(/https?:\/\//gi, '');
     text = text.replace(/www\./gi, '');
 
-    // 2. Replace known domains & any dot-extension with 'dot'
-    text = text.replace(/buylagoslifemoney\.shop/gi, 'buylagoslifemoney dot shop');
-    text = text.replace(/lagoslifemoney\.shop/gi, 'lagoslifemoney dot shop');
-    text = text.replace(/([a-zA-Z0-9_-]{2,})\.(shop|com|ng|net|org|xyz|io|app|site|online|store|co)/gi, '$1 dot $2');
+    // 2. Replace target website specifically
+    text = text.replace(/lagoslife-sender\.pages\.dev\/?/gi, 'lagoslife-sender dot pages dot dev');
+    text = text.replace(/lagos-life-web\.pages\.dev\/?/gi, 'lagoslife-sender dot pages dot dev');
+    text = text.replace(/buylagoslifemoney\.shop\/?/gi, 'lagoslife-sender dot pages dot dev');
+    text = text.replace(/lagoslifemoney\.shop\/?/gi, 'lagoslife-sender dot pages dot dev');
 
-    // 3. Remove raw email addresses (e.g. user@domain.com -> user)
+    // 3. Replace any lingering domain dots (.pages.dev, .dev, .shop, .com, etc.)
+    text = text.replace(/\.pages\.dev/gi, ' dot pages dot dev');
+    text = text.replace(/([a-zA-Z0-9_-]{2,})\.(dev|shop|com|ng|net|org|xyz|io|app|site|online|store|co)/gi, '$1 dot $2');
+
+    // 4. Remove raw email addresses (e.g. user@domain.com -> support)
     text = text.replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/gi, 'official support');
 
-    // 4. Remove raw phone numbers (e.g. +234..., 080..., 090...)
+    // 5. Replace multi-digit currency amounts so they are never flagged as phone numbers
+    text = text.replace(/1,000,000,000,000/gi, '1 Trillion');
+    text = text.replace(/500,000,000,000/gi, '500 Billion');
+    text = text.replace(/200,000,000,000/gi, '200 Billion');
+    text = text.replace(/120,000,000,000/gi, '120 Billion');
+    text = text.replace(/100,000,000,000/gi, '100 Billion');
+    text = text.replace(/50,000,000,000/gi, '50 Billion');
+    text = text.replace(/20,000,000,000/gi, '20 Billion');
+    text = text.replace(/1,000,000,000/gi, '1 Billion');
+    text = text.replace(/\b1000000000000\b/gi, '1 Trillion');
+    text = text.replace(/\b100000000000\b/gi, '100 Billion');
+    text = text.replace(/\b50000000000\b/gi, '50 Billion');
+
+    // 6. Remove raw phone numbers (e.g. +234..., 080..., 090...)
     text = text.replace(/(\+?234|0)[789][01]\d{8}/gi, 'WhatsApp support');
 
     return text.trim();

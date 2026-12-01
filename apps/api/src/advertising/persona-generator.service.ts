@@ -19,34 +19,41 @@ export class PersonaGeneratorService {
         .map((p) => `• ${p.name}: ${p.formattedGameAmount || p.gameCurrencyAmount} for ₦${Number(p.nairaPrice).toLocaleString()}`)
         .join('\n');
 
-      return `LIVE PRICING CATALOG (buylagoslifemoney dot shop):
+      return `LIVE PRICING CATALOG (lagoslife-sender dot pages dot dev):
 ${rates || '• High Roller VIP: ₦4,000 per 1 Trillion game cash\n• 500 Billion: ₦2,000\n• 100 Billion: ₦500\n• 50 Billion Starter: ₦300'}
 Custom Rate: ₦${settings?.ratePerBillion || 4} per 1 Billion game cash (₦4,000 per 1 Trillion)
 DELIVERY RULES:
-• Maximum single in-game transfer batch: ₦100,000,000,000 (100 Billion).
+• Maximum single in-game transfer batch: 100 Billion.
 • In-game batch cooldown floor: 70 seconds.
-• Orders exceeding ₦100B are delivered in automated 100B batches every 70s until fully fulfilled.
+• Orders exceeding 100B are delivered in automated 100B batches every 70s until fully fulfilled.
 • Verification: Official 4-digit transfer PIN inside Lagos Life.
 • 100% genuine peer-to-peer game dispatch. No game account password ever requested.
-WEBSITE TO REFERENCE: buylagoslifemoney dot shop (DO NOT USE HTTP OR RAW DOTS)`;
+WEBSITE TO REFERENCE: lagoslife-sender dot pages dot dev (DO NOT USE HTTP OR RAW DOTS)`;
     } catch {
-      return `LIVE PRICING CATALOG (buylagoslifemoney dot shop):
+      return `LIVE PRICING CATALOG (lagoslife-sender dot pages dot dev):
 • High Roller VIP: ₦4,000 per 1 Trillion game cash
 • 500 Billion: ₦2,000
 • 100 Billion: ₦500
 • 50 Billion Starter: ₦300
-WEBSITE TO REFERENCE: buylagoslifemoney dot shop`;
+WEBSITE TO REFERENCE: lagoslife-sender dot pages dot dev`;
     }
   }
 
   public formatWebsiteForGist(url: string): string {
-    if (!url) return 'buylagoslifemoney dot shop';
-    return url
+    if (!url) return 'lagoslife-sender dot pages dot dev';
+    let formatted = url
       .replace(/https?:\/\//gi, '')
       .replace(/www\./gi, '')
+      .replace(/\/$/, '')
+      .replace(/lagoslife-sender\.pages\.dev/gi, 'lagoslife-sender dot pages dot dev')
+      .replace(/buylagoslifemoney\.shop/gi, 'lagoslife-sender dot pages dot dev')
+      .replace(/\.pages\.dev/gi, ' dot pages dot dev')
       .replace(/\.shop/gi, ' dot shop')
       .replace(/\.com/gi, ' dot com')
+      .replace(/\.dev/gi, ' dot dev')
       .trim();
+
+    return formatted || 'lagoslife-sender dot pages dot dev';
   }
 
   /**

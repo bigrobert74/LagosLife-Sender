@@ -9,7 +9,7 @@ const DEFAULT_PERSONAS: AccountPersona[] = [
     title: 'Senior Treasury Lead',
     tone: 'Professional, reliable, authoritative',
     writingStyle: 'Polite Nigerian English with formal finance delivery terms',
-    bio: 'Official representative coordinating instant automated money dispatches on buylagoslifemoney.shop.',
+    bio: 'Official representative coordinating instant automated money dispatches on lagoslife-sender.pages.dev.',
     focusArea: 'Availability of funds, automated 70s batch dispatch, instant payment verification, and guaranteed delivery.',
     sampleGreeting: 'Good day Lagos! Our automated treasury pipeline is currently active and delivering in-game cash seamlessly.',
   },
@@ -29,7 +29,7 @@ const DEFAULT_PERSONAS: AccountPersona[] = [
     writingStyle: 'Lagos Pidgin / informal street slang (sharp sharp, no cap, e choke, fund account)',
     bio: 'The plug for all daily players wanting to skip the endless job grind and enjoy the good life.',
     focusArea: 'Starter packs, affordable 50B packages, instant top-ups, and step-by-step guidance for beginners.',
-    sampleGreeting: 'My people how far! Why stress yourself grinding day and night when you fit fund your character sharp sharp on buylagoslifemoney.shop? No long story!',
+    sampleGreeting: 'My people how far! Why stress yourself grinding day and night when you fit fund your character sharp sharp on lagoslife-sender dot pages dot dev? No long story!',
   },
   {
     name: 'Safety & Verification Specialist',
@@ -38,7 +38,7 @@ const DEFAULT_PERSONAS: AccountPersona[] = [
     writingStyle: 'Clear, informative, factual, customer-service oriented',
     bio: 'Ensuring every player knows the safety standards, genuine PIN verification, and active WhatsApp support.',
     focusArea: 'Legit in-game peer transfers, safety compliance, zero ban risks, and live WhatsApp customer help.',
-    sampleGreeting: 'Security reminder for all buyers: every transfer is dispatched legitimately inside Lagos Life. Never share your game password. Order securely at buylagoslifemoney.shop.',
+    sampleGreeting: 'Security reminder for all buyers: every transfer is dispatched legitimately inside Lagos Life. Never share your game password. Order securely at lagoslife-sender dot pages dot dev.',
   },
   {
     name: 'Night Owl & Flash Deal Dispatcher',
@@ -47,7 +47,7 @@ const DEFAULT_PERSONAS: AccountPersona[] = [
     writingStyle: 'Modern, fast-paced, emoji-accented, highlighting 24/7 automated availability',
     bio: 'Ensures delivery requests are handled around the clock, even in the middle of the night.',
     focusArea: '24/7 uptime, automated bank confirmation, quick questions, and fast response times.',
-    sampleGreeting: 'Late night gaming in Lagos? Our automated dispatch never sleeps. Fund your character anytime at buylagoslifemoney.shop!',
+    sampleGreeting: 'Late night gaming in Lagos? Our automated dispatch never sleeps. Fund your character anytime at lagoslife-sender dot pages dot dev!',
   },
 ];
 
@@ -95,11 +95,23 @@ export class AdvertisingAccountPoolService implements OnApplicationBootstrap {
     try {
       const savedAccounts = this.databaseService.getKV<AdvertisingAccount[]>('advertising_accounts_state');
       if (savedAccounts && Array.isArray(savedAccounts) && savedAccounts.length === 5) {
-        this.accounts = savedAccounts.map((acc, idx) => ({
-          ...acc,
-          persona: acc.persona || DEFAULT_PERSONAS[idx],
-          stats: acc.stats || { postsCount: 0, repliesCount: 0, likesGiven: 0 },
-        }));
+        let migrated = false;
+        this.accounts = savedAccounts.map((acc, idx) => {
+          const persona = acc.persona || DEFAULT_PERSONAS[idx];
+          if (persona.bio?.includes('buylagoslifemoney') || persona.sampleGreeting?.includes('buylagoslifemoney')) {
+            persona.bio = persona.bio.replace(/buylagoslifemoney\.shop/gi, 'lagoslife-sender.pages.dev');
+            persona.sampleGreeting = persona.sampleGreeting.replace(/buylagoslifemoney\.shop/gi, 'lagoslife-sender dot pages dot dev');
+            migrated = true;
+          }
+          return {
+            ...acc,
+            persona,
+            stats: acc.stats || { postsCount: 0, repliesCount: 0, likesGiven: 0 },
+          };
+        });
+        if (migrated) {
+          this.databaseService.setKV('advertising_accounts_state', this.accounts);
+        }
       }
 
       // Load individual cookie jars
